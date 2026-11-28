@@ -130,10 +130,30 @@ Copia este bloque para cada entrada nueva:
 - **Decisión:** aceptado. Respeta exactamente los mensajes de error de los docstrings, usa `dias_de_atraso` (ya corregida) y no modifica tests.
 - **Cómo lo verifiqué:** `pytest` con entorno activado: 21 passed. `python reporte.py` muestra multas correctas: S/ 0.00, S/ 0.00, S/ 0.50, S/ 10.00 (tope aplicado: 32 días × 50 = 1600 → tope 1000 = S/ 10.00), y "—" para el préstamo no devuelto. Commit: `feat: calcular_multa`.
 
+### Entrada 11
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** RED de `renovar` (opcional)
+- **Prompt clave (literal):**
+  > (implícito del plan TDD) Escribir en `test_prestamos.py` los tests de `renovar` con el mismo estilo: uno por cada regla del docstring, antes de implementar. No modifiques `prestamos.py`.
+- **Qué propuso el agente:** agregó la importación de `renovar` y 5 tests nuevos: renovación exitosa (fecha_limite + 7 días y renovado=True); préstamo inexistente → ValueError exacto; préstamo ya devuelto → ValueError exacto; préstamo ya renovado → ValueError exacto; préstamo vencido (hoy posterior a fecha límite) → ValueError exacto.
+- **Decisión:** aceptado. Los tests cubren cada regla del docstring con mensajes de error exactos. Se corrigió un error inicial en un test (pasar `renovado=True` al helper `prestamo()` que no lo acepta) antes de commitear.
+- **Cómo lo verifiqué:** `pytest` con entorno activado: 5 failed (NotImplementedError) + 21 passed. Commit: `test: renovar reglas de docstring (RED)`.
+
+### Entrada 12
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** GREEN de `renovar` (opcional)
+- **Prompt clave (literal):**
+  > (implícito del plan TDD) Implementa `renovar` en `prestamos.py` para que pasen los tests. No modifiques los tests.
+- **Qué propuso el agente:** implementó `renovar` verificando en orden: préstamo no existe (ValueError), ya devuelto (ValueError), ya renovado (ValueError), vencido (hoy > fecha_limite → ValueError); si pasa todo, fecha_limite = fecha_limite_anterior + 7 días (usando timedelta) y renovado = True, retornando el préstamo.
+- **Decisión:** aceptado. Respeta exactamente los mensajes de error de los docstrings, usa `timedelta` (ya importado en el módulo) y no modifica tests.
+- **Cómo lo verifiqué:** `pytest` con entorno activado: 26 passed. `python reporte.py` ejecuta sin errores. Commit: `feat: renovar`.
+
 ## Declaración de uso de IA
 
 Completa esta sección al final del examen:
 
 - **Modelo y proveedor:** (por ejemplo: el modelo y el servicio que usaste en OpenCode)
-- **Qué hizo la IA:** ...
+- **Qué hace la IA:** ...
 - **Qué hago yo:** ...
