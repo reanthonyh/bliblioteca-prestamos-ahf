@@ -110,6 +110,26 @@ Copia este bloque para cada entrada nueva:
 - **Decisión:** aceptado. Corregir en origen (no compensar en `calcular_multa`) es correcto porque `calcular_multa` depende de `dias_de_atraso` y el README prohíbe compensar errores en otra función. Los tests existentes no se tocan porque solo ejercitan la rama `fecha_devolucion < fecha_limite`, que sigue devolviendo 0 correctamente.
 - **Cómo lo verifiqué:** baseline 10 passed, RED 2 failed + 10 passed, tras el fix 12 passed. Commits: `test: ... (RED)` y `fix: ...`.
 
+### Entrada 9
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** RED de `calcular_multa`
+- **Prompt clave (literal):**
+  > (implícito del plan TDD) Escribir en `test_prestamos.py` los tests de `calcular_multa`: el caso normal, los errores y los casos límite que indican su docstring y los de las funciones que usa. Los valores esperados deben salir de los docstrings, no de lo que devuelve el código. No modifiques `prestamos.py`.
+- **Qué propuso el agente:** agregó la importación de `calcular_multa` y 6 tests nuevos: préstamo no devuelto → ValueError exacto; sin atraso (en o antes del límite) → 0; 1 día de atraso → 50 céntimos; 7 días de atraso → 350 céntimos; atraso grande → tope 1000 céntimos.
+- **Decisión:** aceptado. Los tests cubren cada regla del docstring y el tope máximo, usando valores esperados de los docstrings (no del código).
+- **Cómo lo verifiqué:** `pytest` con entorno activado: 6 failed (NotImplementedError) + 15 passed. Commit: `test: calcular_multa reglas de docstring (RED)`.
+
+### Entrada 10
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** GREEN de `calcular_multa`
+- **Prompt clave (literal):**
+  > (implícito del plan TDD) Implementa `calcular_multa` en `prestamos.py` para que pasen los tests. No modifiques los tests.
+- **Qué propuso el agente:** implementó `calcular_multa` verificando que `devuelto` no sea None (ValueError exacto si no), calculando `dias_de_atraso(fecha_limite, devuelto) * MULTA_POR_DIA` y aplicando `min(multa, MULTA_MAXIMA)` para el tope de 1000 céntimos.
+- **Decisión:** aceptado. Respeta exactamente los mensajes de error de los docstrings, usa `dias_de_atraso` (ya corregida) y no modifica tests.
+- **Cómo lo verifiqué:** `pytest` con entorno activado: 21 passed. `python reporte.py` muestra multas correctas: S/ 0.00, S/ 0.00, S/ 0.50, S/ 10.00 (tope aplicado: 32 días × 50 = 1600 → tope 1000 = S/ 10.00), y "—" para el préstamo no devuelto. Commit: `feat: calcular_multa`.
+
 ## Declaración de uso de IA
 
 Completa esta sección al final del examen:
