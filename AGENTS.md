@@ -14,12 +14,13 @@ Módulo de préstamos de biblioteca en Python puro (un solo paquete, sin `pyproj
 ## Comandos exactos
 
 ```
-python -m pytest          # todos los tests
-python reporte.py         # tabla de ejemplo; vuelve a ejecutar tras cada función implementada
+source ./env/bin/activate.fish   # activa el entorno virtual (Python 3.11, pytest 9.2.0)
+pytest                           # todos los tests (pytest, no python -m pytest)
+python reporte.py                # tabla de ejemplo; vuelve a ejecutar tras cada función implementada
 ```
 
-- Instalar pytest si falta: `python -m pip install pytest` (en este entorno `python` es Python 3.14).
-- Windows: si `python` abre la Microsoft Store, usa `py`. Mac: si no existe `python`, usa `python3`.
+- El entorno virtual está en `env/` (`env/bin/python` es Python 3.11.18, `env/bin/pytest` es pytest 9.2.0). Actívalo con `source ./env/bin/activate.fish` (fish) antes de correr tests.
+- `python reporte.py` se ejecuta con el `python` del entorno activado.
 - Nadie test paquete ni archivo suelto: `pytest` corre todo `test_prestamos.py` desde la raíz del repo.
 
 ## Restricciones incumplibles

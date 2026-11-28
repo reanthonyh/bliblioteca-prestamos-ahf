@@ -50,6 +50,66 @@ Copia este bloque para cada entrada nueva:
 - **Decisión:** aceptado. Se omitió todo lo que un agente puede deducir leyendo el código (descripción archivo por archivo, árbol de ficheros, consejos genéricos de lenguaje) y se conservó solo contexto duro de este repo verificado leyendo `README.md`, `prestamos.py`, `test_prestamos.py`, `catalogo.py`, `reporte.py` y `.gitignore`.
 - **Cómo lo verifiqué:** leí todos los archivos fuente antes de escribirlo y confirmé que cada afirmación es comprobable (comandos, restricciones del README, estado de implementación de `prestamos.py`, `prestamos.json` gitignorado).
 
+### Entrada 3
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** error detectado y corregido en `dias_de_atraso` (off-by-one)
+- **Prompt clave (literal):**
+  > Detallame mas sobre la observacion en 'dias_de_atraso', ya que actualmente los 10 tests pasan. Antes de modificarlo necesito que me argumentes bien, porque si hace falta modificar los test ya existentes sera mejor dejarlo asi.
+- **Qué propuso el agente:** argumentó que `dias_de_atraso` tiene un bug de off-by-one por el `+ 1` sobrante: devuelve 1 cuando debería ser 0 (devolución en fecha límite) y N+1 cuando debería ser N (devolución N días después). Propuso escribir tests RED que demuestren el error, corregir la función en su origen (quitar el `+ 1`), y no modificar los tests existentes porque solo cubren devolución antes del límite (que sigue dando 0).
+- **Decisión:** aceptado. Se escribió el test RED (dos tests nuevos: en fecha límite espera 0, un día después espera 1), se confirmó que fallan (2 failed), se corrigió `prestamos.py` quitando el `+ 1`, y se verificó que los 12 tests pasan. No se tocaron los 10 tests originales.
+- **Cómo lo verifiqué:** `pytest` con el entorno virtual activado: baseline 10 passed, luego RED 2 failed + 10 passed, luego tras el fix 12 passed. Commits convencionales: `test: ... (RED)` y `fix: ...`.
+
+### Entrada 4
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** actualización de `AGENTS.md` para entorno virtual y comando `pytest`
+- **Prompt clave (literal):**
+  > En los documentos pertinentes la ejecucion de pruebas debe de hacerse con "pytest" no con "python -m pytest" porque se esta trabajando en un ambiente virtual de python @env/ . Asi que el comando solo funcionara si se esta en el ambiente con 'source ./env/bin/activate.fish'
+- **Qué propuso el agente:** actualizó `AGENTS.md` cambiando el comando de prueba de `python -m pytest` a `pytest`, agregando la activación del entorno virtual con `source ./env/bin/activate.fish`, y actualizando las notas de instalación y particularidades de Windows/Mac a las del entorno actual (Python 3.11.18, pytest 9.2.0 en `env/`).
+- **Decisión:** aceptado. El comando `python -m pytest` no funciona sin activar el entorno (el `python` del sistema es 3.14 sin pytest), mientras que `env/bin/pytest` sí funciona. El cambio refleja la realidad verificable del repositorio.
+- **Cómo lo verifiqué:** leí `env/pyvenv.cfg` (Python 3.11), confirmé que `env/bin/pytest --version` retorna pytest 9.2.0, y corrí `pytest` con el entorno activado obteniendo 12 passed.
+
+### Entrada 5
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** RED de `devolver`
+- **Prompt clave (literal):**
+  > (implícito del plan TDD) Escribir en `test_prestamos.py` los tests de `devolver`, uno por cada regla de su docstring, con el mismo estilo que los tests de `prestar`. No modifiques `prestamos.py`.
+- **Qué propuso el agente:** agregó la importación de `devolver` y 3 tests nuevos: devolución normal guarda fecha y retorna préstamo; préstamo inexistente → `ValueError("No existe el préstamo {id}")`; préstamo ya devuelto → `ValueError("El préstamo {id} ya fue devuelto")`.
+- **Decisión:** aceptado. Los tests cubren cada regla del docstring y usan `match` para verificar los mensajes exactos.
+- **Cómo lo verifiqué:** `pytest` con entorno activado: 3 failed (NotImplementedError) + 12 passed. Commit: `test: devolver reglas de docstring (RED)`.
+
+### Entrada 6
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** GREEN de `devolver`
+- **Prompt clave (literal):**
+  > (implícito del plan TDD) Implementa `devolver` en `prestamos.py` para que pasen los tests. No modifiques los tests.
+- **Qué propuso el agente:** implementó `devolver` buscando el préstamo por id; si no existe lanza `ValueError("No existe el préstamo {id}")`; si ya fue devuelto lanza `ValueError("El préstamo {id} ya fue devuelto")`; si no, guarda `fecha` en `devuelto` y retorna el préstamo.
+- **Decisión:** aceptado. Respeta exactamente los mensajes de error de los docstrings y no modifica tests.
+- **Cómo lo verifiqué:** `pytest` con entorno activado: 15 passed. `python reporte.py` muestra los días de atraso correctos (0, 0, 1, 32) y "pendiente" en multa (esperado, `calcular_multa` es Fase 2). Commit: `feat: devolver`.
+
+### Entrada 7
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** plan TDD completo (Plan mode)
+- **Prompt clave (literal):**
+  > Crea un plan siguiendo las reglas de TDD (sobretodo RED & GREEN) para completar las funcionalidades de `devolver` y `calcular_multa` de @prestamos.py. Recuerda importante que en el mismo archivo esta comentado en docstring las reglas de cada funcion, asi que relelas para validad que todas las pruebas necesarias se hagan y asi dar mucha calidad al codigo.
+- **Qué propuso el agente:** planteó un plan TDD en dos fases: Fase 1 `devolver` (RED con 3 tests por regla del docstring, luego GREEN implementándola), y Fase 2 `calcular_multa` (RED con tests para no devuelto, sin atraso, 1 día, varios días y tope 1000 céntimos, luego GREEN). También detectó un posible bug en `dias_de_atraso` (off-by-one por el `+ 1`) que afectaría a `calcular_multa` y propuso corregirlo en origen antes de continuar.
+- **Decisión:** aceptado. El plan cubre cada regla de los docstrings y prioriza corregir `dias_de_atraso` antes de `calcular_multa` porque esta última depende de la primera. Se acordó no modificar los 10 tests existentes porque solo cubren devolución antes del límite (que sigue dando 0 tras la corrección).
+- **Cómo lo verifiqué:** se ejecutó el plan tal cual: se escribió el test RED de `dias_de_atraso` (2 tests nuevos), se confirmó que fallan, se corrigió `dias_de_atraso` quitando el `+ 1`, y se verificó que los 12 tests pasan. Luego se completó la Fase 1 (`devolver` RED + GREEN, 15 tests en verde).
+
+### Entrada 8
+
+- **Fecha:** 2026-11-28
+- **Paso del laboratorio:** decisión de corregir `dias_de_atraso` en origen vs compensar en `calcular_multa`
+- **Prompt clave (literal):**
+  > Detallame mas sobre la observacion en 'dias_de_atraso', ya que actualmente los 10 tests pasan. Antes de modificarlo necesito que me argumentes bien, porque si hace falta modificar los test ya existentes sera mejor dejarlo asi.
+- **Qué propuso el agente:** argumentó que `dias_de_atraso` tiene un bug de off-by-one: con el `+ 1` sobrante, devuelve 1 cuando debería ser 0 (devolución exactamente en fecha límite) y N+1 cuando debería ser N (devolución N días después). El ejemplo del docstring (*límite día 10, devolución día 11 -> 1*) confirma que el `+ 1` está de más. Propuso escribir tests RED que demuestren el error (en fecha límite espera 0, un día después espera 1), corregir `prestamos.py` en su origen quitando el `+ 1`, y no tocar los tests existentes.
+- **Decisión:** aceptado. Corregir en origen (no compensar en `calcular_multa`) es correcto porque `calcular_multa` depende de `dias_de_atraso` y el README prohíbe compensar errores en otra función. Los tests existentes no se tocan porque solo ejercitan la rama `fecha_devolucion < fecha_limite`, que sigue devolviendo 0 correctamente.
+- **Cómo lo verifiqué:** baseline 10 passed, RED 2 failed + 10 passed, tras el fix 12 passed. Commits: `test: ... (RED)` y `fix: ...`.
+
 ## Declaración de uso de IA
 
 Completa esta sección al final del examen:
